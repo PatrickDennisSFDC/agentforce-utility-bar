@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Use_ElevenLabs_STT__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Use ElevenLabs for speech-to-text (premium) vs browser native (free)</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enable for more accurate transcription with better punctuation</inlineHelpText>
+    <label>Use ElevenLabs STT</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
+
+
+

@@ -1,0 +1,621 @@
+<template>
+    <!-- Initial State: Talk To Agentforce Button -->
+    <template if:false={isModalOpen}>
+        <div class="af-utility-welcome">
+            <div class="welcome-content">
+                <lightning-icon 
+                    icon-name="standard:agent_astro" 
+                    size="large" 
+                    alternative-text="Talk To Agentforce"
+                    class="welcome-icon">
+                </lightning-icon>
+                <h2 class="welcome-title">Talk To Agentforce</h2>
+                <p class="welcome-subtitle">Start a conversation with your AI agent</p>
+                <lightning-button 
+                    label="Talk To Agentforce" 
+                    variant="brand"
+                    onclick={handleOpenModal}
+                    class="talk-button">
+                </lightning-button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Main Interface -->
+    <template if:true={isModalOpen}>
+        <!-- Agent Selection Screen (shown when no agent selected) -->
+        <template if:false={selectedAgentId}>
+            <div class="af-utility-container">
+                <header class="af-utility-header">
+                    <div class="af-utility-header-content">
+                        <lightning-icon icon-name="standard:agent_astro" size="small" class="af-utility-header-icon"></lightning-icon>
+                        <h2 class="af-utility-title">Select an AI Agent</h2>
+                    </div>
+                    <lightning-button-icon 
+                        icon-name="utility:close" 
+                        variant="bare" 
+                        alternative-text="Close"
+                        onclick={handleCloseModal}
+                        class="af-utility-close-btn">
+                    </lightning-button-icon>
+                </header>
+                
+                <div class="af-utility-agent-selection">
+                    <template if:true={agentOptions.length}>
+                        <div class="agent-cards-grid">
+                            <template for:each={agentOptions} for:item="agent">
+                                <div key={agent.value} class="agent-card" onclick={handleAgentCardClick} data-agent-id={agent.value}>
+                                    <div class="agent-card-content">
+                                        <lightning-avatar
+                                            fallback-icon-name="standard:agent_astro"
+                                            variant="circle"
+                                            size="medium"
+                                            title={agent.label}>
+                                        </lightning-avatar>
+                                        <h3 class="agent-card-name">{agent.label}</h3>
+                                        <template if:true={agent.description}>
+                                            <p class="agent-card-description">{agent.description}</p>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template if:false={agentOptions.length}>
+                        <div class="agent-selection-empty">
+                            <p class="slds-text-body_regular">No agents available. Please configure agents in Setup.</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+        
+        <!-- Conversation Interface (shown when agent is selected) -->
+        <template if:true={selectedAgentId}>
+            <div class="af-utility-container">
+                <!-- Header -->
+                <header class="af-utility-header">
+                    <div class="af-utility-header-top">
+                        <div class="af-utility-header-content">
+                            <lightning-icon icon-name="standard:agent_astro" size="small" class="af-utility-header-icon"></lightning-icon>
+                            <h2 class="af-utility-title">Talk To {selectedAgentName}</h2>
+                        </div>
+                        
+                        <div class="header-actions">
+                            <!-- Close/End Session Button -->
+                            <lightning-button-icon 
+                                icon-name="utility:close" 
+                                variant="bare" 
+                                alternative-text="End session"
+                                title="End session"
+                                onclick={handleCloseModal}
+                                class="af-utility-close-btn">
+                            </lightning-button-icon>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Conversation Display -->
+                <div class="af-utility-conversation slds-scrollable_y" role="log" aria-live="polite" aria-label="Conversation messages" onclick={handleConversationClick}>
+                    <template if:true={hasConversation}>
+                        <template for:each={conversationMessages} for:item="msg">
+                            <article key={msg.id} class={msg.cssClass} role="article">
+                                <template if:true={msg.isTyping}>
+                                    <div class="slds-card slds-card_boundary message-bubble typing-bubble">
+                                        <div class="slds-card__body slds-card__body_inner">
+                                            <div class="slds-media">
+                                                <div class="slds-media__figure">
+                                                    <lightning-avatar
+                                                        fallback-icon-name="standard:agent_astro"
+                                                        variant="circle"
+                                                        size="x-small"
+                                                        title={selectedAgentName}>
+                                                    </lightning-avatar>
+                                                </div>
+                                                <div class="slds-media__body">
+                                                    <div class="slds-text-heading_small slds-m-bottom_xx-small">
+                                                        <span class="message-label">{selectedAgentName}</span>
+                                                    </div>
+                                                    <div class="typing-animation" aria-label="Agent is typing">
+                                                        <span></span>
+                                                        <span></span>
+                                                        <span></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template if:false={msg.isTyping}>
+                                    <div class="slds-card slds-card_boundary message-bubble">
+                                        <div class="slds-card__body slds-card__body_inner">
+                                            <div class="slds-media">
+                                                <div class="slds-media__figure">
+                                                    <template if:true={msg.isUser}>
+                                                        <lightning-avatar
+                                                            src={userPhotoUrl}
+                                                            fallback-icon-name="standard:user"
+                                                            initials="YOU"
+                                                            variant="circle"
+                                                            size="x-small"
+                                                            title="You">
+                                                        </lightning-avatar>
+                                                    </template>
+                                                    <template if:false={msg.isUser}>
+                                                        <lightning-avatar
+                                                            fallback-icon-name="standard:agent_astro"
+                                                            variant="circle"
+                                                            size="x-small"
+                                                            title={selectedAgentName}>
+                                                        </lightning-avatar>
+                                                    </template>
+                                                </div>
+                                                <div class="slds-media__body">
+                                                    <div class="slds-text-heading_small slds-m-bottom_xx-small">
+                                                        <template if:true={msg.isUser}>
+                                                            <span class="message-label">You</span>
+                                                        </template>
+                                                        <template if:false={msg.isUser}>
+                                                            <span class="message-label">{selectedAgentName}</span>
+                                                        </template>
+                                                    </div>
+                                                    <div class="slds-text-body_regular message-text message-content" lwc:dom="manual" data-msg-id={msg.id}></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </article>
+                        </template>
+                    </template>
+                    <template if:false={hasConversation}>
+                        <div class="conversation-empty slds-text-align_center">
+                            <p class="slds-text-body_regular">{emptyMessageText}</p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Input Controls Area (Mode-specific inputs above mode buttons) -->
+                <div class="af-utility-input-area">
+                    <!-- Text Mode: Text Input -->
+                    <template if:true={isTextMode}>
+                        <div class="af-utility-text-input">
+                            <lightning-input
+                                type="text"
+                                value={textInputValue}
+                                placeholder="Type your message..."
+                                onchange={handleTextInputChange}
+                                onkeydown={handleTextInputKeyDown}
+                                variant="label-hidden"
+                                class="text-input-field">
+                            </lightning-input>
+                            <lightning-button-icon 
+                                icon-name="utility:send"
+                                variant="border-filled"
+                                alternative-text="Send message"
+                                onclick={handleSendTextMessage}
+                                disabled={isSendDisabled}
+                                class="send-button">
+                            </lightning-button-icon>
+                        </div>
+                    </template>
+
+                    <!-- Whisper Mode: Press-and-Hold Button with Waveform -->
+                    <template if:true={isWhisperMode}>
+                        <div class="af-utility-whisper-controls">
+                            <button
+                                class={whisperButtonClass}
+                                onmousedown={handlePressHoldStart}
+                                onmouseup={handlePressHoldStop}
+                                onmouseleave={handlePressHoldStop}
+                                ontouchstart={handlePressHoldStart}
+                                ontouchend={handlePressHoldStop}
+                                disabled={isAgentNotSelected}
+                                type="button">
+                                <template if:true={isRecording}>
+                                    <div class="waveform-container" data-waveform="whisper">
+                                        <div class="waveform-bar" data-bar="0"></div>
+                                        <div class="waveform-bar" data-bar="1"></div>
+                                        <div class="waveform-bar" data-bar="2"></div>
+                                        <div class="waveform-bar" data-bar="3"></div>
+                                        <div class="waveform-bar" data-bar="4"></div>
+                                        <div class="waveform-bar" data-bar="5"></div>
+                                        <div class="waveform-bar" data-bar="6"></div>
+                                        <div class="waveform-bar" data-bar="7"></div>
+                                    </div>
+                                    <span class="whisper-button-text">Recording... Release to send</span>
+                                </template>
+                                <template if:false={isRecording}>
+                                    <lightning-icon icon-name="utility:mic" size="small" class="whisper-button-icon"></lightning-icon>
+                                    <span class="whisper-button-text">Hold to speak</span>
+                                </template>
+                            </button>
+                        </div>
+                    </template>
+
+                    <!-- Voice Mode: Auto-Record with Mute Button -->
+                    <template if:true={isVoiceMode}>
+                        <div class="af-utility-voice-controls">
+                            <template if:true={isRecording}>
+                                <div class="voice-recording-status">
+                                    <div class="waveform-container" data-waveform="voice">
+                                        <div class="waveform-bar" data-bar="0"></div>
+                                        <div class="waveform-bar" data-bar="1"></div>
+                                        <div class="waveform-bar" data-bar="2"></div>
+                                        <div class="waveform-bar" data-bar="3"></div>
+                                        <div class="waveform-bar" data-bar="4"></div>
+                                        <div class="waveform-bar" data-bar="5"></div>
+                                        <div class="waveform-bar" data-bar="6"></div>
+                                        <div class="waveform-bar" data-bar="7"></div>
+                                    </div>
+                                    <span class="voice-status-text">Listening...</span>
+                                </div>
+                                <!-- Real-time transcription display -->
+                                <template if:true={currentTranscriptDisplay}>
+                                    <div class="realtime-transcript">
+                                        <span class="transcript-text">{currentTranscriptDisplay}</span>
+                                    </div>
+                                </template>
+                            </template>
+                            <div class="voice-control-buttons">
+                                <div class="voice-control-button-group">
+                                    <lightning-button-icon 
+                                        icon-name={muteButtonIcon}
+                                        variant={muteButtonVariant}
+                                        alternative-text={muteButtonTooltip}
+                                        title={muteButtonTooltip}
+                                        onclick={handleToggleMute}
+                                        class="mute-button">
+                                    </lightning-button-icon>
+                                    <span class="voice-control-label">{muteButtonLabelText}</span>
+                                </div>
+                                <div class="voice-control-button-group">
+                                    <lightning-button-icon 
+                                        icon-name={aiAudioIcon}
+                                        variant={ttsButtonVariant}
+                                        alternative-text={aiAudioLabel}
+                                        title={aiAudioLabel}
+                                        onclick={handleTTSChange}
+                                        class="tts-toggle-button">
+                                    </lightning-button-icon>
+                                    <span class="voice-control-label">{aiAudioLabelText}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Mode Selection Buttons (at bottom middle) -->
+                <footer class="af-utility-footer">
+                    <div class="footer-content">
+                        <!-- Settings Button (left side) -->
+                        <div class="footer-actions-left">
+                            <lightning-button-icon
+                                icon-name="utility:settings"
+                                variant="bare"
+                                alternative-text="Settings"
+                                title="Settings"
+                                onclick={handleToggleSettings}
+                                class="settings-button">
+                            </lightning-button-icon>
+                        </div>
+                        
+                        <!-- Mode Buttons (centered) -->
+                        <div class="mode-buttons">
+                            <div class="mode-button-group" onclick={handleTextModeClick}>
+                                <lightning-button-icon
+                                    icon-name="utility:text"
+                                    variant={textModeVariant}
+                                    alternative-text={textModeTooltip}
+                                    title={textModeTooltip}
+                                    aria-label={textModeTooltip}
+                                    aria-pressed={textModeAriaPressed}
+                                    class="mode-button"
+                                    tabindex="0">
+                                </lightning-button-icon>
+                                <span class="mode-button-label">Text</span>
+                            </div>
+                            <div class="mode-button-group" onclick={handleWhisperModeClick}>
+                                <lightning-button-icon
+                                    icon-name="utility:record"
+                                    variant={whisperModeVariant}
+                                    alternative-text={whisperModeTooltip}
+                                    title={whisperModeTooltip}
+                                    aria-label={whisperModeTooltip}
+                                    aria-pressed={whisperModeAriaPressed}
+                                    class="mode-button whisper-mode-button"
+                                    tabindex="0">
+                                </lightning-button-icon>
+                                <span class="mode-button-label">Whisper</span>
+                            </div>
+                            <div class="mode-button-group" onclick={handleVoiceModeClick}>
+                                <lightning-button-icon
+                                    icon-name="utility:volume_high"
+                                    variant={voiceModeVariant}
+                                    alternative-text={voiceModeTooltip}
+                                    title={voiceModeTooltip}
+                                    aria-label={voiceModeTooltip}
+                                    aria-pressed={voiceModeAriaPressed}
+                                    class="mode-button"
+                                    tabindex="0">
+                                </lightning-button-icon>
+                                <span class="mode-button-label">Voice</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Clear Conversation Button (right side) -->
+                        <div class="footer-actions">
+                            <lightning-button-icon
+                                icon-name="utility:clear"
+                                variant="bare"
+                                alternative-text="Start New Session: Save current conversation to history and begin a fresh chat"
+                                title="Start New Session: Save current conversation to history and begin a fresh chat"
+                                onclick={handleClearConversation}
+                                class="clear-button"
+                                disabled={hasConversationDisabled}>
+                            </lightning-button-icon>
+                        </div>
+                    </div>
+                </footer>
+                
+        <!-- Settings Panel (slides up from bottom) -->
+        <template if:true={isSettingsOpen}>
+            <div class="settings-overlay" onclick={handleCloseSettings}></div>
+            <div class="settings-panel">
+                <div class="settings-header">
+                    <h3 class="settings-title">
+                        <lightning-icon icon-name="utility:settings" size="x-small"></lightning-icon>
+                        Settings
+                    </h3>
+                    <lightning-button-icon
+                        icon-name="utility:close"
+                        variant="bare"
+                        alternative-text="Close"
+                        onclick={handleCloseSettings}
+                        class="settings-close">
+                    </lightning-button-icon>
+                </div>
+                        
+                <div class="settings-body">
+                    <!-- Voice Selection -->
+                    <div class="setting-group">
+                        <label class="setting-label">AI Voice</label>
+                                <lightning-combobox
+                                    name="voiceSelect"
+                                    value={selectedVoiceId}
+                                    placeholder="Select a voice..."
+                                    options={voiceOptions}
+                                    onchange={handleVoiceChange}
+                                    variant="label-hidden">
+                                </lightning-combobox>
+                                <template if:true={selectedVoiceDescription}>
+                                    <p class="voice-description">{selectedVoiceDescription}</p>
+                                </template>
+                            </div>
+                            
+                            <!-- Stability Slider -->
+                            <div class="setting-group">
+                                <div class="slider-header">
+                                    <label class="setting-label">Stability</label>
+                                    <span class="slider-value">{stabilityDisplayValue}</span>
+                                </div>
+                                <lightning-slider
+                                    value={voiceStability}
+                                    min="0"
+                                    max="100"
+                                    step="5"
+                                    onchange={handleStabilityChange}
+                                    variant="label-hidden">
+                                </lightning-slider>
+                                <p class="setting-hint">Lower = more expressive, Higher = more consistent</p>
+                            </div>
+                            
+                            <!-- Similarity Boost Slider -->
+                            <div class="setting-group">
+                                <div class="slider-header">
+                                    <label class="setting-label">Clarity + Similarity</label>
+                                    <span class="slider-value">{similarityDisplayValue}</span>
+                                </div>
+                                <lightning-slider
+                                    value={voiceSimilarity}
+                                    min="0"
+                                    max="100"
+                                    step="5"
+                                    onchange={handleSimilarityChange}
+                                    variant="label-hidden">
+                                </lightning-slider>
+                                <p class="setting-hint">Higher = closer to original voice</p>
+                            </div>
+                            
+                            <!-- Speed Slider -->
+                            <div class="setting-group">
+                                <div class="slider-header">
+                                    <label class="setting-label">Speed</label>
+                                    <span class="slider-value">{speedDisplayValue}</span>
+                                </div>
+                                <lightning-slider
+                                    value={voiceSpeedUI}
+                                    min="0"
+                                    max="100"
+                                    step="5"
+                                    onchange={handleSpeedChange}
+                                    variant="label-hidden">
+                                </lightning-slider>
+                                <p class="setting-hint">Slow ← → Fast</p>
+                            </div>
+                            
+                            <!-- Style/Expression Slider -->
+                            <div class="setting-group">
+                                <div class="slider-header">
+                                    <label class="setting-label">Expression</label>
+                                    <span class="slider-value">{styleDisplayValue}</span>
+                                </div>
+                                <lightning-slider
+                                    value={voiceStyle}
+                                    min="0"
+                                    max="100"
+                                    step="5"
+                                    onchange={handleStyleChange}
+                                    variant="label-hidden">
+                                </lightning-slider>
+                                <p class="setting-hint">Neutral ← → Dramatic</p>
+                            </div>
+                            
+                    <!-- Test Voice Button -->
+                    <div class="setting-group test-voice-group">
+                        <lightning-button
+                            label="Test Voice"
+                            variant="neutral"
+                            onclick={handleTestVoice}
+                            icon-name="utility:play"
+                            disabled={isTestingVoice}
+                            class="test-voice-button">
+                        </lightning-button>
+                    </div>
+                    
+                    <!-- Transcription Engine Section -->
+                    <template if:true={elevenLabsConfigured}>
+                        <div class="settings-divider"></div>
+                        <div class="setting-group">
+                            <div class="setting-row">
+                                <div class="setting-info">
+                                    <label class="setting-label">
+                                        <lightning-icon icon-name="utility:text" size="xx-small"></lightning-icon>
+                                        Speech Recognition
+                                    </label>
+                                    <p class="setting-hint">{transcriptionEngineLabel}</p>
+                                </div>
+                                <div class="setting-toggle">
+                                    <input 
+                                        type="checkbox" 
+                                        id="stt-toggle"
+                                        class="stt-toggle-input"
+                                        checked={useElevenLabsSTT}
+                                        onchange={handleTranscriptionEngineChange}>
+                                    <label for="stt-toggle" class="stt-toggle-label">
+                                        <span class="stt-toggle-switch"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <p class="setting-description">ElevenLabs provides more accurate transcription with better punctuation and formatting.</p>
+                        </div>
+                    </template>
+                    
+                    <!-- Voice Optimization Section -->
+                    <div class="settings-divider"></div>
+                    <div class="setting-group">
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label class="setting-label">
+                                    <lightning-icon icon-name="utility:sound_on" size="xx-small"></lightning-icon>
+                                    Voice Optimization
+                                </label>
+                                <p class="setting-hint">{summarizationStatusLabel}</p>
+                            </div>
+                            <div class="setting-toggle">
+                                <input 
+                                    type="checkbox" 
+                                    id="summarization-toggle"
+                                    class="stt-toggle-input"
+                                    checked={summarizationEnabled}
+                                    onchange={handleSummarizationChange}>
+                                <label for="summarization-toggle" class="stt-toggle-label">
+                                    <span class="stt-toggle-switch"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <p class="setting-description">Optimizes long responses for natural speech. You'll read the full transcript but hear a conversational version.</p>
+                        
+                        <!-- Verbosity Level Selector -->
+                        <template if:true={summarizationEnabled}>
+                            <div class="verbosity-selector">
+                                <label class="setting-label verbosity-label">How much detail to speak:</label>
+                                <lightning-button-group class="verbosity-buttons">
+                                    <lightning-button 
+                                        label="Brief" 
+                                        variant={briefButtonVariant}
+                                        onclick={handleVerbosityBrief}
+                                        title="1-2 sentences, just the key point">
+                                    </lightning-button>
+                                    <lightning-button 
+                                        label="Balanced" 
+                                        variant={balancedButtonVariant}
+                                        onclick={handleVerbosityBalanced}
+                                        title="2-3 sentences with essential context">
+                                    </lightning-button>
+                                    <lightning-button 
+                                        label="Detailed" 
+                                        variant={detailedButtonVariant}
+                                        onclick={handleVerbosityDetailed}
+                                        title="3-5 sentences, thorough but natural">
+                                    </lightning-button>
+                                </lightning-button-group>
+                            </div>
+                            
+                            <!-- Voice Tone Selector -->
+                            <div class="tone-selector">
+                                <label class="setting-label tone-label">Voice tone:</label>
+                                <lightning-button-group class="tone-buttons">
+                                    <lightning-button 
+                                        label="Professional" 
+                                        variant={professionalToneVariant}
+                                        onclick={handleToneProfessional}
+                                        title="Formal, business-appropriate language">
+                                    </lightning-button>
+                                    <lightning-button 
+                                        label="Friendly" 
+                                        variant={friendlyToneVariant}
+                                        onclick={handleToneFriendly}
+                                        title="Warm and approachable, like a helpful coworker">
+                                    </lightning-button>
+                                    <lightning-button 
+                                        label="Casual" 
+                                        variant={casualToneVariant}
+                                        onclick={handleToneCasual}
+                                        title="Relaxed, like talking to a friend">
+                                    </lightning-button>
+                                </lightning-button-group>
+                            </div>
+                        </template>
+                    </div>
+                    
+                    <!-- Auto-Navigate Section -->
+                    <div class="settings-divider"></div>
+                    <div class="setting-group">
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label class="setting-label">
+                                    <lightning-icon icon-name="utility:new_window" size="xx-small"></lightning-icon>
+                                    Auto-Navigate to Records
+                                </label>
+                                <p class="setting-hint">{autoNavigateStatusLabel}</p>
+                            </div>
+                            <div class="setting-toggle">
+                                <input 
+                                    type="checkbox" 
+                                    id="auto-navigate-toggle"
+                                    class="stt-toggle-input"
+                                    checked={autoNavigateToRecords}
+                                    onchange={handleAutoNavigateChange}>
+                                <label for="auto-navigate-toggle" class="stt-toggle-label">
+                                    <span class="stt-toggle-switch"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <p class="setting-description">Automatically open Salesforce records when the agent mentions them (e.g., after creating a Case or updating an Account).</p>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+                <!-- Error Messages -->
+                <template if:true={errorMessage}>
+                    <div class="af-utility-error">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                        <span class="error-text">{errorMessage}</span>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </template>
+</template>

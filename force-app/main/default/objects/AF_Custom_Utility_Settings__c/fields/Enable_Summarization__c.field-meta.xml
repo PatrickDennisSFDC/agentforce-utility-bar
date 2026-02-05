@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Enable_Summarization__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>When enabled, long agent responses will be summarized for voice-over while the full text is displayed visually.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enable AI summarization for long responses in Voice Mode</inlineHelpText>
+    <label>Enable Summarization</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
+
+
+

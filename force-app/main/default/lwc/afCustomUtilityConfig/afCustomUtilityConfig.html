@@ -1,0 +1,183 @@
+<template>
+    <lightning-card title="Agentforce Custom Utility Setup Wizard" icon-name="utility:setup_assistant_guide">
+        <div class="slds-p-around_medium">
+            
+            <!-- Step Progress Indicator -->
+            <div class="slds-m-bottom_large">
+                <div class="step-indicator">
+                    <div class={step1IndicatorClass}>
+                        <div class="step-number">1</div>
+                        <div class="step-label">Enable</div>
+                    </div>
+                    <div class="step-connector" class:step-connector-completed={step1Complete}></div>
+                    <div class={step2IndicatorClass}>
+                        <div class="step-number">2</div>
+                        <div class="step-label">Setup</div>
+                    </div>
+                    <div class="step-connector" class:step-connector-completed={step2Complete}></div>
+                    <div class={step3IndicatorClass}>
+                        <div class="step-number">3</div>
+                        <div class="step-label">Complete</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1: Enable Agentforce Custom Utility -->
+            <template if:true={showStep1}>
+                <div class="slds-box slds-theme_default slds-m-bottom_medium step-container">
+                    <h3 class="slds-text-heading_medium slds-m-bottom_medium">Step 1: Enable Agentforce Custom Utility</h3>
+                    
+                    <div class="slds-m-bottom_medium">
+                        <lightning-input 
+                            type="toggle"
+                            label="Enable Agentforce Custom Utility"
+                            checked={enabled}
+                            onchange={handleEnableChange}
+                            message-when-value-missing="Please enable or disable Agentforce Custom Utility">
+                        </lightning-input>
+                    </div>
+                    
+                    <div class="slds-m-top_small">
+                        <p class="slds-text-body_regular">
+                            When enabled, Agentforce Custom Utility will appear as a floating button on all Lightning pages via the Utility Bar.
+                            The button allows users to interact with AI agents using voice commands.
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Step 2: Create Custom Agent Invocable Action -->
+            <template if:true={showStep2}>
+                <div class="slds-box slds-theme_default slds-m-bottom_medium step-container">
+                    <h3 class="slds-text-heading_medium slds-m-bottom_medium">Step 2: Create Custom Agent Invocable Action</h3>
+                    
+                    <div class="slds-alert slds-alert_info slds-m-bottom_medium">
+                        <span class="slds-assistive-text">Info</span>
+                        <h2 class="slds-text-heading_small">
+                            <lightning-icon icon-name="utility:info" size="small" class="slds-m-right_x-small"></lightning-icon>
+                            Required Setup Step
+                        </h2>
+                        <p class="slds-m-top_x-small">
+                            Before Agentforce Custom Utility can interact with your AI agents, you need to create a Custom Agent Invocable Action in Setup.
+                        </p>
+                    </div>
+
+                    <div class="slds-box slds-box_x-small slds-theme_default slds-m-top_medium">
+                        <h4 class="slds-text-heading_small slds-m-bottom_medium">Instructions:</h4>
+                        <ol class="slds-list_ordered slds-m-left_medium">
+                            <li class="slds-m-bottom_small">Go to <strong>Setup → Custom Agent Invocable Actions</strong></li>
+                            <li class="slds-m-bottom_small">Click <strong>New</strong></li>
+                            <li class="slds-m-bottom_small">Select your Agentforce agent (by Agent API Name)</li>
+                            <li class="slds-m-bottom_small">Configure the action inputs and outputs</li>
+                            <li class="slds-m-bottom_small">Set the DeveloperName to <strong>generateAiAgentResponse</strong> (or update the code to match your action name)</li>
+                            <li>Click <strong>Save</strong></li>
+                        </ol>
+                        <p class="slds-text-body_small slds-m-top_medium slds-text-color_weak">
+                            <strong>Note:</strong> The agent API name must include a version suffix (e.g., <code>My_Agent@1.0.0</code>). 
+                            The code will automatically append <code>@1.0.0</code> if no version is specified.
+                        </p>
+                    </div>
+
+                    <div class="slds-m-top_medium">
+                        <lightning-button 
+                            label="Open Custom Agent Invocable Actions"
+                            icon-name="utility:settings"
+                            variant="neutral"
+                            onclick={handleOpenInvocableActions}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Step 3: Next Steps -->
+            <template if:true={showStep3}>
+                <div class="slds-box slds-theme_success slds-m-bottom_medium step-container">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:success" size="large" class="success-large-icon"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <h3 class="slds-text-heading_medium slds-m-bottom_small">Setup Complete!</h3>
+                            <p class="slds-text-body_regular slds-m-bottom_medium">
+                                Your configuration has been saved. Complete the setup by adding Agentforce Custom Utility to your Utility Bar.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-box slds-box_x-small slds-theme_default slds-m-top_medium">
+                        <h4 class="slds-text-heading_small slds-m-bottom_medium">Step 3: Add Agentforce Custom Utility to Utility Bar</h4>
+                        <ol class="slds-list_ordered slds-m-left_medium">
+                            <li class="slds-m-bottom_small">Go to <strong>Setup → App Manager</strong></li>
+                            <li class="slds-m-bottom_small">Click on your Lightning App → <strong>Edit</strong></li>
+                            <li class="slds-m-bottom_small">Navigate to <strong>Utility Items</strong> section</li>
+                            <li class="slds-m-bottom_small">Click <strong>Add Item</strong> → Select <strong>Agentforce Custom Utility Wrapper</strong></li>
+                            <li class="slds-m-bottom_small">Configure label (e.g., "Agentforce Custom Component") and icon (e.g., chat/microphone)</li>
+                            <li>Click <strong>Save</strong> and activate the app</li>
+                        </ol>
+                    </div>
+
+                    <div class="slds-m-top_medium">
+                        <lightning-button 
+                            label="Open App Manager"
+                            icon-name="utility:settings"
+                            variant="brand"
+                            onclick={handleOpenAppManager}
+                            class="slds-m-right_small">
+                        </lightning-button>
+                        <lightning-button 
+                            label="Test Agentforce Custom Utility"
+                            icon-name="utility:play"
+                            variant="neutral"
+                            onclick={handleTestAgentforce Custom Utility}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Error Message -->
+            <template if:true={errorMessage}>
+                <div class="slds-alert slds-alert_error slds-m-bottom_medium">
+                    <span class="slds-assistive-text">Error</span>
+                    <lightning-icon icon-name="utility:error" size="small"></lightning-icon>
+                    <span class="slds-m-left_x-small">{errorMessage}</span>
+                </div>
+            </template>
+
+            <!-- Success Message -->
+            <template if:true={successMessage}>
+                <div class="slds-alert slds-alert_success slds-m-bottom_medium">
+                    <span class="slds-assistive-text">Success</span>
+                    <lightning-icon icon-name="utility:success" size="small"></lightning-icon>
+                    <span class="slds-m-left_x-small">{successMessage}</span>
+                </div>
+            </template>
+
+            <!-- Action Buttons -->
+            <div class="slds-m-top_large">
+                <template if:false={isComplete}>
+                    <lightning-button 
+                        variant="brand"
+                        label={saveButtonLabel}
+                        onclick={handleSave}
+                        disabled={isSavingOrCannotProceed}
+                        class="slds-m-right_small">
+                    </lightning-button>
+                    <lightning-button 
+                        variant="neutral"
+                        label="Cancel"
+                        onclick={handleCancel}>
+                    </lightning-button>
+                </template>
+            </div>
+
+            <!-- Help Section -->
+            <div class="slds-m-top_large slds-box slds-box_x-small slds-theme_info">
+                <h4 class="slds-text-heading_small slds-m-bottom_small">Need Help?</h4>
+                <p class="slds-text-body_small">
+                    Configuration is stored in Custom Settings (Hierarchy). The org-wide default is saved when you click Save.
+                    You can also set user-specific or profile-specific overrides in Setup → Custom Settings → Agentforce Custom Utility Settings.
+                </p>
+            </div>
+        </div>
+    </lightning-card>
+</template>

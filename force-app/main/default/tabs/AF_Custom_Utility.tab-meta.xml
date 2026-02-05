@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>AI Agent Voice Assistant - Talk to your Agentforce agents using voice</description>
+    <flexiPage>Agentforce Custom Utility_Voice_Assistant</flexiPage>
+    <label>Agentforce Voice</label>
+    <motif>Custom100: Handshake</motif>
+</CustomTab>

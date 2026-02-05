@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ElevenLabs_API_Key__c</fullName>
+    <description>API key for direct ElevenLabs Text-to-Speech integration. Bypasses Speech Foundations.</description>
+    <externalId>false</externalId>
+    <label>ElevenLabs API Key</label>
+    <length>100</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
+
+
+

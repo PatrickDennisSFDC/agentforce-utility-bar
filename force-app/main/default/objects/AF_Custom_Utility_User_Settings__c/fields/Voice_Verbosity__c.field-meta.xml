@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Voice_Verbosity__c</fullName>
+    <defaultValue>&quot;balanced&quot;</defaultValue>
+    <description>Controls how much detail is spoken vs. shown in transcript. Options: brief, balanced, detailed.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Brief = 1-2 sentences, Balanced = 2-3 sentences, Detailed = 3-5 sentences</inlineHelpText>
+    <label>Voice Verbosity</label>
+    <length>20</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
+
+

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Selected_Voice_Id__c</fullName>
+    <defaultValue>&quot;EXAVITQu4vr4xnSDxMaL&quot;</defaultValue>
+    <description>ElevenLabs Voice ID for text-to-speech</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The ElevenLabs voice to use for AI responses</inlineHelpText>
+    <label>Selected Voice ID</label>
+    <length>50</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
+
+
+

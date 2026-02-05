@@ -1,0 +1,172 @@
+/* Step Indicator Styling */
+.step-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+}
+
+.step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-width: 100px;
+}
+
+.step-indicator-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-width: 100px;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
+    border: 2px solid #dddbda;
+    background-color: #fafaf9;
+    color: #706e6b;
+    transition: all 0.3s ease;
+}
+
+.step-label {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: #706e6b;
+    text-align: center;
+}
+
+.step-connector {
+    width: 80px;
+    height: 2px;
+    background-color: #dddbda;
+    margin: 0 1rem;
+    transition: background-color 0.3s ease;
+}
+
+/* Step Active State */
+.step-active .step-number {
+    background-color: #0176d3;
+    border-color: #0176d3;
+    color: white;
+    box-shadow: 0 0 0 4px rgba(1, 118, 211, 0.1);
+}
+
+.step-active .step-label {
+    color: #0176d3;
+    font-weight: 600;
+}
+
+.step-active + .step-connector {
+    background-color: #dddbda;
+}
+
+/* Step Complete State */
+.step-completed .step-number {
+    background-color: #2e844a;
+    border-color: #2e844a;
+    color: white;
+}
+
+.step-completed .step-number::after {
+    content: '✓';
+    font-size: 1.25rem;
+}
+
+.step-completed .step-label {
+    color: #2e844a;
+    font-weight: 600;
+}
+
+/* Step Pending State */
+.step-pending .step-number {
+    background-color: #fafaf9;
+    border-color: #dddbda;
+    color: #706e6b;
+}
+
+.step-pending .step-label {
+    color: #706e6b;
+}
+
+/* Step Container */
+.step-container {
+    border-left: 4px solid #0176d3;
+    padding-left: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.step-container h3 {
+    color: #0176d3;
+}
+
+/* Checklist Styling */
+.slds-list_dotted li {
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+}
+
+.check-icon {
+    --slds-c-icon-color-foreground-default: #2e844a;
+}
+
+.error-icon {
+    --slds-c-icon-color-foreground-default: #c23934;
+}
+
+.warning-icon {
+    --slds-c-icon-color-foreground-default: #ffb75d;
+}
+
+/* Success Large Icon */
+.success-large-icon {
+    --slds-c-icon-color-foreground-default: #2e844a;
+}
+
+/* Alert Styling Enhancements */
+.slds-alert h2 {
+    display: flex;
+    align-items: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .step-indicator {
+        flex-direction: column;
+    }
+    
+    .step-connector {
+        width: 2px;
+        height: 40px;
+        margin: 0.5rem 0;
+    }
+    
+    .step-indicator-item {
+        min-width: auto;
+    }
+}
+
+/* Animation for step transitions */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.step-container {
+    animation: fadeIn 0.3s ease-in-out;
+}
